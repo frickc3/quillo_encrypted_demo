@@ -1,0 +1,25 @@
+# quillo_encrypted_demo
+
+A Quillo demo web app with user authentication using a encrypted sqlite database styled with TailwindCSS.
+
+## Features
+
+- Uses NodeJS for TailwindCss and DaisyUI.
+- Uses NodeJS npm-run-all for run-p command (starts Tailwind watcher and Quillo server).
+
+## Installation
+
+```bash
+Git clone this repository.
+```
+
+## Usage
+
+```quillo
+npm run dev
+OPen a browser to http://localhost:8080
+```
+
+## License
+
+Released under the MIT license. See the [LICENSE](LICENSE) file for details.
