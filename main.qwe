@@ -6,7 +6,7 @@ use "ui/page.qwe"
 route GET /login =
 	return <Page_NoHdr title="Welcome">
 		<div class="flex items-center justify-center h-screen w-screen"> 
-			<form method="post" action="/login" class="w-full max-w-sm p-8 bg-white rounded shadow">
+			<form method="post" action="/login" class="w-full max-w-sm p-8 bg-white dark:bg-gray-800 rounded shadow">
 				<h1 class="text-4xl mb-4 text-center">Login now</h1>
 				<label>Email
 					<input class="input mb-2" name="email" type="email" autocomplete="username"
@@ -45,20 +45,26 @@ route POST /login { form: { email: str, password: str } } {
 route GET / {
     let id = session().user ?? reply 303 redirect("/login")
     <Page title="Welcome">
-        <p>Signed in as user {id}.</p>
-        <form method="post" action="/logout">
-			<button class="btn btn-outline">Sign out</button>
-		</form>
+		<div class="flex items-center justify-center w-screen mt-8">
+			<form method="post" action="/logout" class="w-full max-w-sm p-8 bg-white dark:bg-gray-800 rounded shadow">
+				<h2 class="text-xl text-center">Signed in as user {id}.</h2>
+				<div class="flex items-center justify-center mt-6">
+					<button class="btn btn-outline">Sign out</button>
+				</div>
+			</form>
+		</div>
 	</Page>
 }
 
-route GET /register =
-    return <Page_NoHdr title="Register">
+view RegisterPage(email: str, error: str) =
+    <Page_NoHdr title="Register">
         <div class="flex items-center justify-center h-screen w-screen"> 
-            <form method="post" action="/register" class="w-full max-w-sm p-8 bg-white rounded shadow">
+            <form method="post" action="/register" class="w-full max-w-sm p-8 bg-white dark:bg-gray-800 rounded shadow">
                 <h1 class="text-4xl mb-4 text-center">New User Registration</h1>
+                {error != "" && <div id="register-error" role="alert" class="alert alert-error mb-4 text-sm">{error}</div>}
                 <label>Email
-                    <input class="input mb-2" name="email" type="email" autocomplete="username"
+                    <input id="email" class="input mb-2" name="email" type="email" autocomplete="username"
+                           value={email}
                            pattern="[^.@]+([.][^.@]+)*@[^.@]+([.][^.@]+)*[.][A-Za-z][A-Za-z]+"
                            title="Enter an email address like name@example.com"
                            placeholder="name@example.com" required/>
@@ -97,9 +103,20 @@ route GET /register =
         <script src="/static/js/validateRegistration.js"></script>
     </Page_NoHdr>
 
+route GET /register =
+    return <RegisterPage email="" error=""/>
+
 route POST /register { form: { email: str, password: str } } {
-	let pwd_hash = crypto.hash_password(password)
-	db.exec("insert into users (email, password_hash) values(?,?)", email, pwd_hash )
+    let normalized_email = lower(normalize(trim(email)))
+    let pwd_hash = crypto.hash_password(password)
+    let result = db.exec("insert into users (email, password_hash) values(?,?)", normalized_email, pwd_hash)
+    if is_err(result) {
+        let message = db.error_kind(result) == "unique"
+            ? "An account with this email already exists."
+            : `Registration failed: ${result.error}`
+        reply 409 <RegisterPage email={normalized_email} error={message}/>
+    }
+    redirect("/login")
 }
 
 route POST /logout { end_session(); redirect("/login") }

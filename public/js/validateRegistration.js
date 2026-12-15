@@ -15,9 +15,15 @@ function validatePasswords() {
 }
 
 password.form.addEventListener('input', validatePasswords);
-password.form.addEventListener('reset', () => {
+password.form.addEventListener('reset', event => {
+  event.preventDefault();
+  password.form.querySelectorAll('input').forEach(input => {
+    input.value = '';
+  });
   password.setCustomValidity('');
   confirmation.setCustomValidity('');
+  const error = document.getElementById('register-error');
+  if (error) error.remove();
 });
 password.form.addEventListener('submit', event => {
   validatePasswords();
