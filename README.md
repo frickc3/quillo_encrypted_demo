@@ -21,7 +21,11 @@ This uses my slightly modified version of quillo (added support for Sqlcipher).
 ## Usage
 
 ```quillo
-npm run dev
+copy .env_example to .env
+set your DB_KEY (you will need it to open the sqlite db)
+npm run encrypt (encrypts the .env file)
+
+npm run dev (starts the Tailwind watcher and the Quillo server)
 Open a browser to http://localhost:8080
 ```
 
