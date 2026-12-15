@@ -13,6 +13,8 @@ Thanks to Restimguay for Quillo (see github.com/quillolang/quillo for details).
 
 ```bash
 Git clone this repository.
+
+This uses a slightly modified version of quillo (added support for Sqlcipher).
 ```
 
 ## Usage
