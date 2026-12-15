@@ -26,9 +26,12 @@ route GET /login =
 					</span>
 				</div>
 				<div class="flex items-center justify-center mt-6"> 
-					<button class="btn btn-primary">Sign in</button>
-					<button class="btn mx-2" type="reset">Reset</button>
-					<a class="btn mx-2" href="/register">Register</a>
+					<button class="btn btn-primary btn-small">Sign in</button>
+					<a class="btn btn-small mx-2" href="/register">Register</a>
+					<a class="btn btn-small mx-1" href="/reset-password">Reset password</a>
+				</div>
+				<div class="mt-3 text-center">
+					<button class="btn btn-small" type="reset">Reset Form</button>
 				</div>
 			</form> 
 			</div>
@@ -56,25 +59,42 @@ route GET / {
 	</Page>
 }
 
-view RegisterPage(email: str, error: str) =
-    <Page_NoHdr title="Register">
-        <div class="flex items-center justify-center h-screen w-screen"> 
-            <form method="post" action="/register" class="w-full max-w-sm p-8 bg-white dark:bg-gray-800 rounded shadow">
-                <h1 class="text-4xl mb-4 text-center">New User Registration</h1>
-                {error != "" && <div id="register-error" role="alert" class="alert alert-error mb-4 text-sm">{error}</div>}
+view ResetRequestPage(email: str, message: str, reset_link: str) =
+    <Page_NoHdr title="Reset password">
+        <div class="flex items-center justify-center h-screen w-screen">
+            <form method="post" action="/reset-password" class="w-full max-w-sm p-8 bg-white dark:bg-gray-800 rounded shadow">
+                <h1 class="text-4xl mb-4 text-center">Reset password</h1>
+                {message != "" && <div role="alert" class="alert alert-info mb-4 text-sm">{message}</div>}
+                {reset_link != "" && <div class="alert alert-warning mb-4 text-sm">
+                    <span>Demo mode: no email is sent. <a class="link" href={reset_link}>Open your reset link</a></span>
+                </div>}
                 <label>Email
-                    <input id="email" class="input mb-2" name="email" type="email" autocomplete="username"
+                    <input class="input mb-2" name="email" type="email" autocomplete="username"
                            value={email}
                            pattern="[^.@]+([.][^.@]+)*@[^.@]+([.][^.@]+)*[.][A-Za-z][A-Za-z]+"
                            title="Enter an email address like name@example.com"
                            placeholder="name@example.com" required/>
                 </label>
+                <div class="flex items-center justify-center mt-6">
+                    <button class="btn btn-primary">Send reset link</button>
+                    <a class="btn mx-2" href="/login">Back to login</a>
+                </div>
+            </form>
+        </div>
+    </Page_NoHdr>
+
+view ResetPasswordPage(token: str, email: str, error: str) =
+    <Page_NoHdr title="Choose a new password">
+        <div class="flex items-center justify-center h-screen w-screen">
+            <form method="post" action={`/reset-password/${token}`} class="w-full max-w-sm p-8 bg-white dark:bg-gray-800 rounded shadow">
+                <h1 class="text-4xl mb-4 text-center">New password</h1>
+                {error != "" && <div id="register-error" role="alert" class="alert alert-error mb-4 text-sm">{error}</div>}
+                <p class="text-sm mb-3">Resetting password for {email}.</p>
                 <div>
-                    <label for="password">Password - Use 12–64 characters with at least one uppercase letter, one number and one special character (such as ! or #).</label>
-                    <!--p id="password-rules">Use 12–64 characters with at least one uppercase letter, one number and one special character (such as ! or #).</p-->
+                    <label for="password">New password - Use 12–64 characters with at least one uppercase letter, one number and one special character (such as ! or #).</label>
                     <span class="input mt-2 mb-2">
                         <input id="password" name="password" type="password" autocomplete="new-password"
-                               minlength="12" maxlength="64" placeholder="Enter your password..." required/>
+                               minlength="12" maxlength="64" placeholder="Enter a new password..." required/>
                         <button type="button" id="toggle-btn" aria-label="Show password">
                             <img id="eye-icon" src="/static/icons/eye.svg" alt="" width="20" height="20"/>
                             <img id="eye-off-icon" src="/static/icons/eye-slash.svg" alt="" width="20" height="20" style="display:none"/>
@@ -85,23 +105,88 @@ view RegisterPage(email: str, error: str) =
                     <label for="confirm-password">Confirm Password (Must match password)</label>
                     <span class="input mb-2">
                         <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password"
-                        minlength="12" maxlength="64" placeholder="Reenter your password..." required/>
+                               minlength="12" maxlength="64" placeholder="Reenter your password..." required/>
                         <button type="button" id="toggle-confirm-btn" aria-label="Show confirm password">
                             <img id="eye-confirm-icon" src="/static/icons/eye.svg" alt="" width="20" height="20"/>
                             <img id="eye-off-confirm-icon" src="/static/icons/eye-slash.svg" alt="" width="20" height="20" style="display:none"/>
                         </button>
                     </span>
                 </div>
-                <div class="flex items-center justify-center mt-6"> 
-                    <button class="btn btn-primary">Register</button>
-                    <button class="btn mx-2" type="reset">Reset</button>
-                    <a class="btn mx-2" href="/login">Login</a>
+                <div class="flex items-center justify-center mt-6">
+                    <button class="btn btn-primary">Reset password</button>
+                    <a class="btn mx-2" href="/login">Cancel</a>
                 </div>
-            </form> 
+            </form>
         </div>
         <script src="/static/js/togglePasswords.js"></script>
         <script src="/static/js/validateRegistration.js"></script>
     </Page_NoHdr>
+
+view ResetInvalidPage(message: str) =
+    <Page_NoHdr title="Reset password">
+        <div class="flex items-center justify-center h-screen w-screen">
+            <div class="w-full max-w-sm p-8 bg-white dark:bg-gray-800 rounded shadow">
+                <h1 class="text-4xl mb-4 text-center">Reset password</h1>
+                <div role="alert" class="alert alert-error mb-4 text-sm">{message}</div>
+                <div class="flex items-center justify-center mt-6">
+                    <a class="btn btn-primary" href="/reset-password">Request a new link</a>
+                    <a class="btn mx-2" href="/login">Back to login</a>
+                </div>
+            </div>
+        </div>
+    </Page_NoHdr>
+
+fn password_problem(password: str) -> str {
+    if len(password) < 12 || len(password) > 64 { return "Use 12 to 64 characters for your password." }
+    if !re.test(password, "[A-Z]") { return "Include an uppercase letter (A-Z)." }
+    if !re.test(password, "[0-9]") { return "Include a number (0-9)." }
+    if !re.test(password, "[^A-Za-z0-9]") { return "Include a special character, such as ! or #." }
+    ""
+}
+
+route GET /reset-password =
+    return <ResetRequestPage email="" message="" reset_link=""/>
+
+route POST /reset-password { form: { email: str } } {
+    let normalized_email = lower(normalize(trim(email)))
+    let user = db.one("select id from users where email = ?", normalized_email)
+    let reset_link = ""
+    if user != null {
+        let token = crypto.token()
+        db.exec("delete from password_resets where user_id = ?", user.id)
+        db.exec("delete from password_resets where expires_at <= ?", now())
+        let saved = db.exec("insert into password_resets (token_hash, user_id, expires_at) values (?, ?, ?)", crypto.sha256(token), user.id, now() + 900000)
+        if !is_err(saved) { reset_link = `/reset-password/${token}` }
+    }
+    let message = "If an account exists for that email, a password reset link has been created."
+    <ResetRequestPage email={normalized_email} message={message} reset_link={reset_link}/>
+}
+
+route GET /reset-password/:token {
+    let reset = db.one("select pr.user_id, u.email from password_resets pr join users u on u.id = pr.user_id where pr.token_hash = ? and pr.expires_at > ?", crypto.sha256(token), now())
+    if reset == null {
+        reply 400 <ResetInvalidPage message="This password reset link is invalid or has expired."/>
+    }
+    return <ResetPasswordPage token={token} email={reset.email} error=""/>
+}
+
+route POST /reset-password/:token { form: { password: str } } {
+    let token_hash = crypto.sha256(token)
+    let reset = db.one("select pr.user_id, u.email from password_resets pr join users u on u.id = pr.user_id where pr.token_hash = ? and pr.expires_at > ?", token_hash, now())
+    if reset == null {
+        reply 400 <ResetInvalidPage message="This password reset link is invalid or has expired."/>
+    }
+    let problem = password_problem(password)
+    if problem != "" {
+        reply 400 <ResetPasswordPage token={token} email={reset.email} error={problem}/>
+    }
+    let updated = db.exec("update users set password_hash = ? where id = ?", crypto.hash_password(password), reset.user_id)
+    if is_err(updated) {
+        reply 500 <ResetPasswordPage token={token} email={reset.email} error="Could not reset your password. Please try again."/>
+    }
+    db.exec("delete from password_resets where user_id = ?", reset.user_id)
+    redirect("/login")
+}
 
 route GET /register =
     return <RegisterPage email="" error=""/>

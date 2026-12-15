@@ -16,7 +16,7 @@ view Page(title: str, children) =
             <!--script src="/static/js/app.js"></!--script-->
         </head>
         <body class="font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; color: #1d1d1f min-h-screen bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-100">
-            <Navbar></Navbar>
+            <Navbar title={title}></Navbar>
             {children}
         </body>
     </html>
@@ -37,3 +37,50 @@ view Page_NoHdr(title: str, children) =
             {children}
         </body>
     </html>
+
+view RegisterPage(email: str, error: str) =
+    <Page_NoHdr title="Register">
+        <div class="flex items-center justify-center h-screen w-screen"> 
+            <form method="post" action="/register" class="w-full max-w-sm p-8 bg-white dark:bg-gray-800 rounded shadow">
+                <h1 class="text-4xl mb-4 text-center">New User Registration</h1>
+                {error != "" && <div id="register-error" role="alert" class="alert alert-error mb-4 text-sm">{error}</div>}
+                <label>Email
+                    <input id="email" class="input mb-2" name="email" type="email" autocomplete="username"
+                           value={email}
+                           pattern="[^.@]+([.][^.@]+)*@[^.@]+([.][^.@]+)*[.][A-Za-z][A-Za-z]+"
+                           title="Enter an email address like name@example.com"
+                           placeholder="name@example.com" required/>
+                </label>
+                <div>
+                    <label for="password">Password - Use 12–64 characters with at least one uppercase letter, one number and one special character (such as ! or #).</label>
+                    <!--p id="password-rules">Use 12–64 characters with at least one uppercase letter, one number and one special character (such as ! or #).</p-->
+                    <span class="input mt-2 mb-2">
+                        <input id="password" name="password" type="password" autocomplete="new-password"
+                               minlength="12" maxlength="64" placeholder="Enter your password..." required/>
+                        <button type="button" id="toggle-btn" aria-label="Show password">
+                            <img id="eye-icon" src="/static/icons/eye.svg" alt="" width="20" height="20"/>
+                            <img id="eye-off-icon" src="/static/icons/eye-slash.svg" alt="" width="20" height="20" style="display:none"/>
+                        </button>
+                    </span>
+                </div>
+                <div>
+                    <label for="confirm-password">Confirm Password (Must match password)</label>
+                    <span class="input mb-2">
+                        <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password"
+                        minlength="12" maxlength="64" placeholder="Reenter your password..." required/>
+                        <button type="button" id="toggle-confirm-btn" aria-label="Show confirm password">
+                            <img id="eye-confirm-icon" src="/static/icons/eye.svg" alt="" width="20" height="20"/>
+                            <img id="eye-off-confirm-icon" src="/static/icons/eye-slash.svg" alt="" width="20" height="20" style="display:none"/>
+                        </button>
+                    </span>
+                </div>
+                <div class="flex items-center justify-center mt-6"> 
+                    <button class="btn btn-primary">Register</button>
+                    <button class="btn mx-2" type="reset">Reset</button>
+                    <a class="btn mx-2" href="/login">Login</a>
+                </div>
+            </form> 
+        </div>
+        <script src="/static/js/togglePasswords.js"></script>
+        <script src="/static/js/validateRegistration.js"></script>
+    </Page_NoHdr>
