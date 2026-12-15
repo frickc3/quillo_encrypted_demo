@@ -8,13 +8,14 @@ Thanks to Restimguay for Quillo (see github.com/quillolang/quillo for details).
 
 - Uses NodeJS for TailwindCss and DaisyUI.
 - Uses NodeJS npm-run-all for run-p command (starts Tailwind watcher and Quillo server).
+- Uses Dotenvx for encryption of .env (DB_KEY).
 
 ## Installation
 
 ```bash
 Git clone this repository.
 
-This uses a slightly modified version of quillo (added support for Sqlcipher).
+This uses my slightly modified version of quillo (added support for Sqlcipher).
 ```
 
 ## Usage
