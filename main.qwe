@@ -1,6 +1,8 @@
 db.open(env("DB_FILE"), { passphrase: env("DB_KEY") })
 db.migrate()
 
+let navbar_title = env("APP_TITLE","Encrypted Demo")
+
 use "ui/page.qwe"
 
 route GET /login =

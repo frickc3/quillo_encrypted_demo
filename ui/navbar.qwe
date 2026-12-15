@@ -1,5 +1,5 @@
 
-component Navbar(title: str = "") =
+component Navbar(title: str = "", navbar_title: str = "") =
 	<div class="navbar bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 mb-4">
 		<div class="navbar-start">
 			<!-- Hamburger visible only below lg -->
@@ -10,7 +10,7 @@ component Navbar(title: str = "") =
 					<li><a>About</a></li>
 				</ul>
 			</div>
-			<a class="btn btn-ghost text-xl">Encrypted Demo</a>
+			<a class="btn btn-ghost text-xl">{navbar_title}</a>
 		</div>
 		{title != "" && <div class="navbar-center">
 			<span class="text-lg font-semibold truncate">{title}</span>
