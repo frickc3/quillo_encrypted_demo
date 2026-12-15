@@ -1,0 +1,10 @@
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.keys
+.github/
+.quillo-secret
+.quillo/
+node_modules/
+quillo.exe
